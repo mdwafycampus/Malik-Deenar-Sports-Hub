@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mdwc-sports-hub-v2';
+const CACHE_NAME = 'mdwc-sports-hub-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
