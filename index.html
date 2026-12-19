@@ -198,6 +198,7 @@
   }
   .badge-c { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
   .badge-vc { background: #E0E7FF; color: #3730A3; border: 1px solid #C7D2FE; }
+  .badge-sj { background: #F5F3FF; color: #5B21B6; border: 1px solid #DDD6FE; }
   .badge-jr { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
   .badge-sr { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
   .badge-done { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
@@ -400,7 +401,8 @@
   .modal.modal-sm { max-width: 440px; }
   .modal-head { padding: 15px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); }
   .modal-head h3 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .modal-body { padding: 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .modal-body { padding: 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+  .modal-body > * { flex-shrink: 0; }
   .modal-foot { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-2); flex-wrap: wrap; }
 
   #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 200; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
@@ -413,10 +415,16 @@
   .award-icon-box { width: 38px; height: 38px; border-radius: 10px; background: #FEF3C7; color: #B45309; display: grid; place-items: center; flex-shrink: 0; }
 
   .motm-suggest-box { background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%); border: 1px solid #86EFAC; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
-  .player-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 6px; max-height: 240px; overflow-y: auto; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
-  .player-pick { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 8px; background: #fff; border: 1px solid var(--line); cursor: pointer; font-size: 12px; }
+  .player-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; min-height: 220px; max-height: 360px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); flex-shrink: 0; }
+  .player-pick { display: flex; align-items: center; gap: 8px; padding: 9px 10px; min-height: 44px; border-radius: 8px; background: #fff; border: 1px solid var(--line); cursor: pointer; font-size: 12.5px; touch-action: manipulation; }
+  @media (max-width: 640px) {
+    .modal-backdrop { align-items: flex-start; padding: 10px; }
+    .modal { max-height: 94dvh; }
+    .modal-body { padding: 14px; }
+    .player-pick-grid { grid-template-columns: 1fr; min-height: 240px; max-height: 380px; }
+  }
   .player-pick.selected { border-color: var(--teal); background: #F0FDFA; }
-  .player-pick input { accent-color: var(--teal); }
+  .player-pick input { accent-color: var(--teal); width: 18px; height: 18px; flex-shrink: 0; }
   .event-row { display: grid; gap: 6px; align-items: center; padding: 7px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; }
   .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13.5px; }
   .empty-state .es-icon { width: 44px; height: 44px; border-radius: 12px; background: #F1F5F9; color: var(--muted); display: inline-grid; place-items: center; margin-bottom: 10px; }
@@ -524,6 +532,9 @@ const SVG_ICONS = {
   fileText: (sz = 15) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>`
 };
 const ico = (name, sz) => `<span class="ico">${SVG_ICONS[name] ? SVG_ICONS[name](sz) : ''}</span>`;
+
+const CATEGORIES = ['Sub Junior', 'Junior', 'Senior'];
+function catBadgeClass(cat) { return cat === 'Sub Junior' ? 'badge-sj' : (cat === 'Junior' ? 'badge-jr' : 'badge-sr'); }
 
 const SPORTS = [
   { id: 'Football', svg: 'football', color: '#059669', bg: '#ECFDF5', desc: 'Full-time & Penalties, Scorers, Assists, Cards & MOTM' },
@@ -972,14 +983,14 @@ function renderSportView(sport) {
         <div class="sport-icon" style="--sport-bg:${sp.bg};width:44px;height:44px;border-radius:12px;">${SVG_ICONS[sp.svg](28)}</div>
         <div><h2 style="font-size:20px;font-weight:800;line-height:1.15;">${sport}</h2><p style="font-size:12px;color:var(--muted);">${esc(season.seasonName)} &bull; ${esc(season.academicYear)}</p></div>
       </div>
-      <div class="pill-group">${['All','Junior','Senior'].map(c=>`<button class="pill ${state.categoryFilter===c?'active':''}" onclick="state.categoryFilter='${c}';render()">${c}</button>`).join('')}</div>
+      <div class="pill-group">${['All','Sub Junior','Junior','Senior'].map(c=>`<button class="pill ${state.categoryFilter===c?'active':''}" onclick="state.categoryFilter='${c}';render()">${c}</button>`).join('')}</div>
     </div>
     <div class="tabs">${tabs.map(t=>`<button class="tab ${state.sportTab===t.id?'active':''}" onclick="state.sportTab='${t.id}';render()">${t.label}</button>`).join('')}</div>
     ${body}`;
 }
 
 function renderSportOverview(seasonId, sport, catFilter) {
-  const catsToShow = catFilter==='All' ? ['Junior','Senior'] : [catFilter];
+  const catsToShow = catFilter==='All' ? ['Sub Junior','Junior','Senior'] : [catFilter];
   const matches = state.db.matches.filter(m => m.seasonId===seasonId && m.sport===sport && (catFilter==='All'||m.category===catFilter));
   const completed = matches.filter(m => m.status==='Completed');
   const upcoming = matches.filter(m => m.status==='Scheduled' && m.teamAId && m.teamBId && m.teamAId!=='BYE' && m.teamBId!=='BYE');
@@ -989,7 +1000,7 @@ function renderSportOverview(seasonId, sport, catFilter) {
     return `<div class="card" style="margin-bottom:14px;">
       <div class="card-header">
         <div><div class="card-title">${cat} Category — Tournament Awards</div><div class="card-sub">Auto-calculated from recorded match data (editable by Admin/Officials)</div></div>
-        <span class="badge ${cat==='Junior'?'badge-jr':'badge-sr'}">${cat}</span>
+        <span class="badge ${catBadgeClass(cat)}">${cat}</span>
       </div>
       ${!hasData ? `<p class="card-sub">Complete matches in ${cat} ${sport} to see auto-suggested awards.</p>` :
         `<div class="grid grid-2">${awards.map(a=>`<div class="award-card"><div>
@@ -1019,7 +1030,7 @@ function renderSportTeams(seasonId, sport, catFilter) {
           <div class="team-avatar" style="background:${esc(t.color||'#0B1F33')}">${esc(t.shortCode||t.name.slice(0,2).toUpperCase())}</div>
           <div><div style="font-weight:800;font-size:15px;font-family:var(--font-display);">${esc(t.name)}</div><div style="font-size:11.5px;color:var(--muted);">${players.length} Players</div></div>
         </div>
-        <span class="badge ${t.category==='Junior'?'badge-jr':'badge-sr'}">${esc(t.category)}</span>
+        <span class="badge ${catBadgeClass(t.category)}">${esc(t.category)}</span>
       </div>
       <div class="team-leaders">
         <span><span class="badge badge-c">C</span> <strong>${cap?esc(cap.name):'Unassigned'}</strong></span>
@@ -1035,7 +1046,7 @@ function renderSportTeams(seasonId, sport, catFilter) {
 }
 
 function renderSportBracket(seasonId, sport, catFilter) {
-  const catsToShow = catFilter==='All' ? ['Junior','Senior'] : [catFilter];
+  const catsToShow = catFilter==='All' ? ['Sub Junior','Junior','Senior'] : [catFilter];
   if (!state.db.matches.some(m => m.seasonId===seasonId && m.sport===sport && (catFilter==='All'||m.category===catFilter))) {
     return `<div class="card empty-state"><div class="es-icon">${ico('calendar', 22)}</div><div>No tournament bracket generated for ${sport} (${catFilter}) yet.</div></div>`;
   }
@@ -1047,7 +1058,7 @@ function renderSportBracket(seasonId, sport, catFilter) {
     const rounds = Object.values(rMap).sort((a,b)=>a.order-b.order);
     rounds.forEach(r => r.items.sort((a,b)=>(a.matchNumber||0)-(b.matchNumber||0)));
     return `<div class="card" style="margin-bottom:14px;">
-      <div class="card-header"><div class="card-title">${cat} ${sport} — Elimination Bracket</div><span class="badge ${cat==='Junior'?'badge-jr':'badge-sr'}">${matches.filter(m=>m.status==='Completed').length}/${matches.length} Completed</span></div>
+      <div class="card-header"><div class="card-title">${cat} ${sport} — Elimination Bracket</div><span class="badge ${catBadgeClass(cat)}">${matches.filter(m=>m.status==='Completed').length}/${matches.length} Completed</span></div>
       <div class="bracket-wrap"><div class="bracket">
         ${rounds.map(r => `<div class="bracket-round"><div class="bracket-round-title">${esc(r.name)}</div><div class="bracket-matches">${r.items.map(renderBracketMatchBox).join('')}</div></div>`).join('')}
       </div></div>
@@ -1142,7 +1153,7 @@ function renderAllTimeRecords() {
     <div class="card"><div class="card-header"><div class="card-title">Tournament Champions History</div></div>
     ${finals.length===0?`<p class="card-sub">Finals champions across Seasons 1, 2, 3&hellip; appear here automatically.</p>`:
       `<div class="table-wrap"><table><thead><tr><th>Season</th><th>Sport</th><th>Category</th><th>Champion</th><th>Runner-Up</th><th>Score</th></tr></thead>
-      <tbody>${finals.map(f=>`<tr><td>${esc(getSeason(f.seasonId).seasonName)}</td><td style="display:flex;align-items:center;gap:5px;">${SVG_ICONS[getSportMeta(f.sport).svg](16)} ${esc(f.sport)}</td><td><span class="badge ${f.category==='Junior'?'badge-jr':'badge-sr'}">${esc(f.category)}</span></td><td><strong>${esc(teamName(f.winnerId))}</strong></td><td>${esc(teamName(f.winnerId===f.teamAId?f.teamBId:f.teamAId))}</td><td>${esc(getDisplayScore(f,'A'))}-${esc(getDisplayScore(f,'B'))} ${esc(f.winMethod||'')}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
+      <tbody>${finals.map(f=>`<tr><td>${esc(getSeason(f.seasonId).seasonName)}</td><td style="display:flex;align-items:center;gap:5px;">${SVG_ICONS[getSportMeta(f.sport).svg](16)} ${esc(f.sport)}</td><td><span class="badge ${catBadgeClass(f.category)}">${esc(f.category)}</span></td><td><strong>${esc(teamName(f.winnerId))}</strong></td><td>${esc(teamName(f.winnerId===f.teamAId?f.teamBId:f.teamAId))}</td><td>${esc(getDisplayScore(f,'A'))}-${esc(getDisplayScore(f,'B'))} ${esc(f.winMethod||'')}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
 }
 
 /* ==================== MATCH DETAIL MODAL ==================== */
@@ -1195,7 +1206,7 @@ function renderOfficialPortal() {
       <div><div class="card-title">${ico('clipboard', 18)} Match Officials Portal — ${esc(season.seasonName)}</div><div class="card-sub">Signed in as <strong>${esc(state.auth?.displayName||'Official')}</strong> &bull; Record scores, stats, cards &amp; MOTM.</div></div>
       <div class="pill-group">
         <select class="btn btn-sm" onchange="state.officialSportFilter=this.value;render()"><option value="All">All Sports</option>${SPORTS.map(s=>`<option value="${s.id}" ${state.officialSportFilter===s.id?'selected':''}>${s.id}</option>`).join('')}</select>
-        <select class="btn btn-sm" onchange="state.officialCatFilter=this.value;render()"><option value="All">All Cat</option><option value="Junior" ${state.officialCatFilter==='Junior'?'selected':''}>Junior</option><option value="Senior" ${state.officialCatFilter==='Senior'?'selected':''}>Senior</option></select>
+        <select class="btn btn-sm" onchange="state.officialCatFilter=this.value;render()"><option value="All">All Cat</option><option value="Sub Junior" ${state.officialCatFilter==='Sub Junior'?'selected':''}>Sub Junior</option><option value="Junior" ${state.officialCatFilter==='Junior'?'selected':''}>Junior</option><option value="Senior" ${state.officialCatFilter==='Senior'?'selected':''}>Senior</option></select>
         <select class="btn btn-sm" onchange="state.officialStatusFilter=this.value;render()"><option value="All">All Status</option><option value="Scheduled" ${state.officialStatusFilter==='Scheduled'?'selected':''}>Scheduled</option><option value="Completed" ${state.officialStatusFilter==='Completed'?'selected':''}>Completed</option></select>
       </div>
     </div>
@@ -1203,7 +1214,7 @@ function renderOfficialPortal() {
       `<div class="table-wrap"><table><thead><tr><th>Match</th><th>Sport / Cat</th><th>Date</th><th>Status</th><th>Score / Winner</th><th>MOTM</th><th>Action</th></tr></thead>
       <tbody>${matches.map(m=>`<tr>
         <td><strong>M${m.matchNumber||''} &bull; ${esc(m.roundName||'Match')}</strong><div style="font-size:12px;">${esc(teamName(m.teamAId))} vs ${esc(teamName(m.teamBId))}</div></td>
-        <td><span style="display:inline-flex;align-items:center;gap:5px;">${SVG_ICONS[getSportMeta(m.sport).svg](15)} ${esc(m.sport)}</span> <span class="badge ${m.category==='Junior'?'badge-jr':'badge-sr'}">${esc(m.category)}</span></td>
+        <td><span style="display:inline-flex;align-items:center;gap:5px;">${SVG_ICONS[getSportMeta(m.sport).svg](15)} ${esc(m.sport)}</span> <span class="badge ${catBadgeClass(m.category)}">${esc(m.category)}</span></td>
         <td>${esc(m.date||'TBD')}</td>
         <td><span class="badge ${m.status==='Completed'?'badge-done':'badge-sched'}">${esc(m.status)}</span></td>
         <td>${m.status==='Completed'?`<strong>${esc(getDisplayScore(m,'A'))} - ${esc(getDisplayScore(m,'B'))}</strong><div style="font-size:11px;color:var(--teal);">${esc(teamName(m.winnerId))}</div>`:'—'}</td>
@@ -1392,7 +1403,7 @@ function renderAdminTeams() {
       <tbody>${teams.map(t=>`<tr>
         <td><div style="display:flex;align-items:center;gap:8px;"><div class="team-avatar" style="width:30px;height:30px;font-size:11px;background:${esc(t.color||'#0B1F33')}">${esc(t.shortCode||t.name.slice(0,2).toUpperCase())}</div><strong>${esc(t.name)}</strong></div></td>
         <td><span style="display:inline-flex;align-items:center;gap:5px;">${SVG_ICONS[getSportMeta(t.sport).svg](16)} ${esc(t.sport)}</span></td>
-        <td><span class="badge ${t.category==='Junior'?'badge-jr':'badge-sr'}">${esc(t.category)}</span></td>
+        <td><span class="badge ${catBadgeClass(t.category)}">${esc(t.category)}</span></td>
         <td>${t.captainId?`<span class="badge badge-c">C</span> ${esc(studentShort(t.captainId))}`:'—'}</td>
         <td>${t.viceCaptainId?`<span class="badge badge-vc">VC</span> ${esc(studentShort(t.viceCaptainId))}`:'—'}</td>
         <td class="num">${(t.playerIds||[]).length}</td>
@@ -1421,7 +1432,7 @@ function renderTeamModal() {
       <div class="form-grid-3">
         <div class="field"><label>Team Name</label><input type="text" value="${esc(t.name)}" placeholder="e.g. Eagles FC" oninput="teamDraft.name=this.value" /></div>
         <div class="field"><label>Sport</label><select onchange="teamDraft.sport=this.value;renderTeamModal()">${SPORTS.map(s=>`<option value="${s.id}" ${t.sport===s.id?'selected':''}>${s.id}</option>`).join('')}</select></div>
-        <div class="field"><label>Category</label><select onchange="teamDraft.category=this.value;renderTeamModal()"><option value="Junior" ${t.category==='Junior'?'selected':''}>Junior</option><option value="Senior" ${t.category==='Senior'?'selected':''}>Senior</option></select></div>
+        <div class="field"><label>Category</label><select onchange="teamDraft.category=this.value;renderTeamModal()"><option value="Sub Junior" ${t.category==='Sub Junior'?'selected':''}>Sub Junior</option><option value="Junior" ${t.category==='Junior'?'selected':''}>Junior</option><option value="Senior" ${t.category==='Senior'?'selected':''}>Senior</option></select></div>
       </div>
       <div class="form-grid-3">
         <div class="field"><label>Short Code</label><input type="text" maxlength="4" value="${esc(t.shortCode||'')}" placeholder="EAG" oninput="teamDraft.shortCode=this.value.toUpperCase()" /></div>
@@ -1488,7 +1499,7 @@ function renderAdminBracket() {
     <div class="card-header"><div><div class="card-title">Tournament Bracket Generator (Knockout)</div><div class="card-sub">Automatically creates Round of 16, Quarter-Final, Semi-Final, Final &amp; handles BYEs.</div></div></div>
     <div class="form-grid-3" style="margin-bottom:12px;">
       <div class="field"><label>Sport</label><select id="bgSport">${SPORTS.map(s=>`<option value="${s.id}">${s.id}</option>`).join('')}</select></div>
-      <div class="field"><label>Category</label><select id="bgCat"><option value="Junior">Junior</option><option value="Senior">Senior</option></select></div>
+      <div class="field"><label>Category</label><select id="bgCat"><option value="Sub Junior">Sub Junior</option><option value="Junior">Junior</option><option value="Senior">Senior</option></select></div>
       <div class="field"><label>Draw Method</label><select id="bgShuffle"><option value="random">Random Shuffle Draw</option><option value="order">Keep Team List Order</option></select></div>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
@@ -1497,7 +1508,7 @@ function renderAdminBracket() {
     </div>
   </div>
   <div class="card"><div class="card-header"><div class="card-title">Existing Brackets in ${esc(season.seasonName)}</div></div>
-    ${SPORTS.map(sp=>['Junior','Senior'].map(cat=>{
+    ${SPORTS.map(sp=>['Sub Junior','Junior','Senior'].map(cat=>{
       const ms = state.db.matches.filter(m=>m.seasonId===season.seasonId&&m.sport===sp.id&&m.category===cat);
       if (!ms.length) return '';
       return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F1F5F9;flex-wrap:wrap;gap:8px;">
@@ -1554,9 +1565,9 @@ function renderAdminAwards() {
   const sid=state.activeSeasonId;
   const opts = sel => `<option value="">— Auto —</option>` + state.db.students.filter(s=>String(s.active).toLowerCase()!=='false').map(s=>`<option value="${s.studentId}" ${s.studentId===sel?'selected':''}>${esc(s.name)} (Class ${esc(s.className)})</option>`).join('');
   return SPORTS.map(sp => `<div class="card" style="margin-bottom:14px;"><div class="card-header"><div class="card-title">${SVG_ICONS[sp.svg](20)} ${sp.id} — Auto-Suggested Awards &amp; Overrides</div></div>
-    ${['Junior','Senior'].map(cat => {
+    ${['Sub Junior','Junior','Senior'].map(cat => {
       const awards = getSuggestedAwards(sid, sp.id, cat);
-      return `<div style="margin-bottom:12px;"><div style="margin-bottom:6px;"><span class="badge ${cat==='Junior'?'badge-jr':'badge-sr'}">${cat}</span></div>
+      return `<div style="margin-bottom:12px;"><div style="margin-bottom:6px;"><span class="badge ${catBadgeClass(cat)}">${cat}</span></div>
         <div class="grid grid-2">${awards.map(a=>`<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><strong style="font-size:12.5px;">${esc(a.awardType)}</strong><span class="badge ${a.isOverridden?'badge-override':'badge-auto'}">${a.isOverridden?'Override':'Auto'}</span></div>
           <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Suggested: <strong>${a.suggestedPlayerId?esc(studentShort(a.suggestedPlayerId)):'—'}</strong> (${esc(a.statSummary)})</div>
@@ -1720,6 +1731,7 @@ function openPdfExportModal() {
         <div class="field"><label>Category</label>
           <select id="pdfCat">
             <option value="All" ${curCat==='All'?'selected':''}>All Categories</option>
+            <option value="Sub Junior" ${curCat==='Sub Junior'?'selected':''}>Sub Junior</option>
             <option value="Junior" ${curCat==='Junior'?'selected':''}>Junior</option>
             <option value="Senior" ${curCat==='Senior'?'selected':''}>Senior</option>
           </select>
@@ -1741,7 +1753,7 @@ function generatePdfReport(mode) {
   const catSel = document.getElementById('pdfCat')?.value || 'All';
   const season = getSeason();
   const sportsList = sportSel === 'All' ? SPORTS.map(s => s.id) : [sportSel];
-  const catsList = catSel === 'All' ? ['Junior', 'Senior'] : [catSel];
+  const catsList = catSel === 'All' ? ['Sub Junior', 'Junior', 'Senior'] : [catSel];
 
   const titles = {
     all: 'Complete Tournament Report',
